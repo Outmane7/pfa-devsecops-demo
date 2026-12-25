@@ -31,7 +31,7 @@ jobs:
           persist-credentials: false # Bonne pratique : ne garde pas le token Git
 
       - name: Lancer OpenSSF Scorecard
-        uses: ossf/scorecard-action@v2.4.0
+        uses: ossf/scorecard-action@v2.6.0
         with:
           results_file: results.sarif
           results_format: sarif
@@ -57,10 +57,19 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Lancer Legitify (mode audit)
-        uses: legit-labs/legitify@v1.0.10
+      - name: Lancer Legitify CLI (audit sans action upload-artifact v3 obsolète)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p reports
+          curl -sSL "https://github.com/legit-labs/legitify/releases/download/v1.0.11/legitify_1.0.11_linux_amd64.tar.gz" -o legitify.tar.gz
+          tar -xzf legitify.tar.gz legitify
+          chmod +x legitify
+          ./legitify analyze --repo "${{ github.repository }}" --namespace repository,actions --output-format human | tee reports/legitify-report.txt || true
+
+      - name: Sauvegarder le rapport Legitify
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          output_format: human
-          namespaces: repository,actions
-        continue-on-error: true
+          name: legitify-report
+          path: reports/legitify-report.txt

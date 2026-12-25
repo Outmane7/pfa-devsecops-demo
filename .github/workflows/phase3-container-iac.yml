@@ -9,8 +9,6 @@ on:
 
 permissions:
   contents: read
-  packages: write
-  id-token: write # Nécessaire pour la signature keyless Cosign (Sigstore)
 
 jobs:
   # ------------------------------------------------------------
@@ -19,6 +17,10 @@ jobs:
   container-security:
     name: Conteneur (Hadolint, Trivy, Grype, Syft, Cosign)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write # Nécessaire pour la signature keyless Cosign (Sigstore)
 
     steps:
       - name: Récupérer le code
@@ -36,7 +38,7 @@ jobs:
           docker build -t devsecops-demo-app:latest .
 
       - name: Scanner l'image avec Trivy (bloquant CRITICAL/HIGH)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: devsecops-demo-app:latest
           format: table
@@ -113,7 +115,7 @@ jobs:
           soft_fail: true
 
       - name: Scanner l'IaC avec KICS (Checkmarx)
-        uses: checkmarx/kics-github-action@v2.1.4
+        uses: checkmarx/kics-github-action@v2.2.3
         with:
           path: iac,Dockerfile
           fail_on: high
