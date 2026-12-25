@@ -45,7 +45,7 @@ jobs:
           exit-code: "1"
 
       - name: Scanner l'image avec Grype (mode audit)
-        uses: anchore/scan-action@v4
+        uses: anchore/scan-action@v7
         with:
           image: devsecops-demo-app:latest
           fail-build: false

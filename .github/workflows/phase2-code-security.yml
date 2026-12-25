@@ -124,7 +124,7 @@ jobs:
           output: reports/trivy-fs-report.json
 
       - name: Scan Grype sur le dépôt (mode audit)
-        uses: anchore/scan-action@v4
+        uses: anchore/scan-action@v7
         with:
           path: "."
           fail-build: false
