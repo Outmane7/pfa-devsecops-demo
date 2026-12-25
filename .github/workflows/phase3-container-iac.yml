@@ -113,7 +113,7 @@ jobs:
           soft_fail: true
 
       - name: Scanner l'IaC avec KICS (Checkmarx)
-        uses: checkmarx/kics-github-action@v2.1.4
+        uses: checkmarx/kics-github-action@v2.2.3
         with:
           path: iac,Dockerfile
           fail_on: high
