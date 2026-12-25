@@ -1,0 +1,35 @@
+---
+# Playbook Ansible simple : vérifie Docker et déploie l'application via Docker Compose
+# Utilisation : ansible-playbook -i inventory.ini playbook.yml
+- name: Deploiement securise de l'application DevSecOps
+  hosts: local
+  become: false
+
+  vars:
+    project_dir: "{{ playbook_dir }}/../.."
+
+  tasks:
+    - name: Verifier que Docker est installe
+      ansible.builtin.command: docker --version
+      register: docker_version
+      changed_when: false
+
+    - name: Afficher la version de Docker
+      ansible.builtin.debug:
+        msg: "Docker detecte : {{ docker_version.stdout }}"
+
+    - name: Verifier que le fichier docker-compose.yml existe
+      ansible.builtin.stat:
+        path: "{{ project_dir }}/docker-compose.yml"
+      register: compose_file
+
+    - name: Arreter si docker-compose.yml est absent
+      ansible.builtin.fail:
+        msg: "Fichier docker-compose.yml introuvable."
+      when: not compose_file.stat.exists
+
+    - name: Demarrer l'application avec Docker Compose
+      ansible.builtin.command: docker compose up -d --build
+      args:
+        chdir: "{{ project_dir }}"
+      changed_when: true

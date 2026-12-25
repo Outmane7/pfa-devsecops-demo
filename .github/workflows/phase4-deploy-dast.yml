@@ -1,0 +1,64 @@
+# Phase 4 : Déploiement staging local + tests DAST (OWASP ZAP & Nuclei)
+name: Deploiement Staging et DAST (Phase 4)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  dast-staging:
+    name: Staging + DAST (OWASP ZAP & Nuclei)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Préparer le dossier reports
+        run: mkdir -p reports
+
+      - name: Démarrer l'application en staging (Docker Compose)
+        run: |
+          docker compose up -d --build
+          echo "Attente que l'application réponde sur /health..."
+          for i in $(seq 1 15); do
+            if curl -sf http://127.0.0.1:5000/health > /dev/null; then
+              echo "Application prête !"
+              break
+            fi
+            sleep 2
+          done
+          curl -sf http://127.0.0.1:5000/health
+
+      - name: Test DAST rapide avec OWASP ZAP (Baseline Scan)
+        run: |
+          docker run --rm --network host \
+            -v "${{ github.workspace }}/reports:/zap/wrk:rw" \
+            ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py -t http://127.0.0.1:5000 \
+            -r zap-report.html -J zap-report.json \
+            -I
+        # -I : n'échoue pas sur les simples warnings en mode découverte
+
+      - name: Test DAST complémentaire avec Nuclei (mode audit)
+        uses: projectdiscovery/nuclei-action@v2
+        with:
+          target: http://127.0.0.1:5000
+          flags: -severity low,medium,high,critical -je reports/nuclei-report.json
+        continue-on-error: true
+
+      - name: Arrêter l'environnement staging
+        if: always()
+        run: docker compose down -v
+
+      - name: Sauvegarder les rapports DAST (ZAP & Nuclei)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dast-reports
+          path: reports/

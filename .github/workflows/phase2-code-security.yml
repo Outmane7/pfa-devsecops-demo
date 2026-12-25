@@ -1,0 +1,149 @@
+# Phase 2 : Sécurité du code source (Secrets + SAST + SCA + Licences)
+name: Securite Code Source (Phase 2)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  # ------------------------------------------------------------
+  # 1. DÉTECTION DE SECRETS (Gitleaks + TruffleHog)
+  # ------------------------------------------------------------
+  secrets-scan:
+    name: Secrets (Gitleaks & TruffleHog)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupérer le code (avec historique pour scanner les commits)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scan Gitleaks (bloquant si secret trouvé)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: .gitleaks.toml
+
+      - name: Scan TruffleHog (vérification complémentaire)
+        uses: trufflesecurity/trufflehog@main
+        with:
+          path: ./
+          extra_args: --only-verified
+        # Mode audit pour démarrer sans bloquer sur des faux positifs :
+        continue-on-error: true
+
+  # ------------------------------------------------------------
+  # 2. SAST (Bandit + Semgrep + SonarQube optionnel)
+  # ------------------------------------------------------------
+  sast-scan:
+    name: SAST (Bandit, Semgrep, SonarQube)
+    runs-on: ubuntu-latest
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer Bandit
+        run: pip install --no-cache-dir bandit==1.8.0
+
+      - name: Scan Bandit sur le code Python (mode bloquant MEDIUM/HIGH)
+        run: |
+          mkdir -p reports
+          bandit -r app -ll -f json -o reports/bandit-report.json || true
+          bandit -r app -ll
+
+      - name: Scan Semgrep (règles Python + OWASP Top 10)
+        uses: semgrep/semgrep-action@v1
+        with:
+          config: >-
+            p/python
+            p/owasp-top-ten
+        # Mode audit au départ (passer à false quand le code est propre)
+        continue-on-error: true
+
+      # SonarQube se lance seulement si SONAR_TOKEN et SONAR_HOST_URL sont configurés
+      - name: Scan SonarQube Community (si configuré)
+        if: env.SONAR_TOKEN != '' && env.SONAR_HOST_URL != ''
+        uses: sonarsource/sonarqube-scan-action@v4
+
+      - name: Sauvegarder le rapport Bandit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bandit-report
+          path: reports/bandit-report.json
+
+  # ------------------------------------------------------------
+  # 3. SCA & LICENCES (Trivy + Grype + OWASP Dependency-Check)
+  # ------------------------------------------------------------
+  sca-scan:
+    name: SCA & Licences (Trivy, Grype, Dependency-Check)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Scan Trivy dépendances & licences (bloquant CRITICAL/HIGH)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,license
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+          format: table
+
+      - name: Créer le dossier reports
+        if: always()
+        run: mkdir -p reports/dependency-check
+
+      - name: Scan Trivy rapport JSON (pour archivage / DefectDojo)
+        if: always()
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,license
+          format: json
+          output: reports/trivy-fs-report.json
+
+      - name: Scan Grype sur le dépôt (mode audit)
+        uses: anchore/scan-action@v4
+        with:
+          path: "."
+          fail-build: false
+          severity-cutoff: high
+
+      - name: OWASP Dependency-Check (mode audit)
+        uses: dependency-check/Dependency-Check_Action@main
+        with:
+          project: pfa-devsecops-demo
+          path: app
+          format: HTML
+          out: reports/dependency-check
+          args: >
+            --failOnCVSS 7
+        continue-on-error: true
+
+      - name: Sauvegarder les rapports SCA
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sca-reports
+          path: reports/

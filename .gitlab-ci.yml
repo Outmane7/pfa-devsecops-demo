@@ -1,0 +1,37 @@
+# Équivalent simple GitLab CI (alternative citée dans le PDF à GitHub Actions)
+stages:
+  - test
+  - security
+  - build
+
+lint-and-test:
+  stage: test
+  image: python:3.12-slim
+  script:
+    - pip install --no-cache-dir -r app/requirements.txt -r app/requirements-dev.txt
+    - flake8 --max-line-length=100 app tests
+    - pytest -v
+
+sast-bandit:
+  stage: security
+  image: python:3.12-slim
+  script:
+    - pip install --no-cache-dir bandit==1.8.0
+    - bandit -r app -ll
+
+secrets-gitleaks:
+  stage: security
+  image:
+    name: zricethezav/gitleaks:latest
+    entrypoint: [""]
+  script:
+    - gitleaks detect --source . --config .gitleaks.toml --verbose
+
+docker-build-and-trivy:
+  stage: build
+  image: docker:27
+  services:
+    - docker:27-dind
+  script:
+    - docker build -t devsecops-demo-app:latest .
+    - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image --severity CRITICAL,HIGH --exit-code 1 devsecops-demo-app:latest

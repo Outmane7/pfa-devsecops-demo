@@ -1,0 +1,6 @@
+# Fichier d'exceptions Trivy (gestion des faux positifs / risques acceptés)
+# Format : une CVE par ligne, toujours avec un commentaire justifiant la raison
+# et une date de révision.
+#
+# Exemple (désactivé) :
+# CVE-2023-XXXXX  # Faux positif : fonction non utilisée - révision le 2027-01-31

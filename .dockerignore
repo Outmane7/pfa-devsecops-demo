@@ -1,0 +1,16 @@
+.git
+.github
+__pycache__
+*.pyc
+*.db
+.venv
+venv
+tests
+docs
+iac
+k8s
+policies
+monitoring
+reports
+.env
+README.md

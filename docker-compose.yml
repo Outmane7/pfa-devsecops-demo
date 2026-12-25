@@ -1,0 +1,21 @@
+services:
+  web:
+    build: .
+    container_name: devsecops-demo-app
+    ports:
+      - "5000:5000"
+    environment:
+      - DB_PATH=/data/tasks.db
+    volumes:
+      - app_data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+
+volumes:
+  app_data:

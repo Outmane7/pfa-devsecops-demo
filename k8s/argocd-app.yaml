@@ -1,0 +1,23 @@
+# Déploiement GitOps déclaratif avec Argo CD
+# Argo CD surveille le dépôt Git et synchronise automatiquement Kubernetes
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: devsecops-demo-staging
+  namespace: argocd
+spec:
+  project: default
+  source:
+    # À remplacer par l'URL réelle de ton dépôt GitHub / GitLab
+    repoURL: https://github.com/ton-compte/pfa-devsecops-demo.git
+    targetRevision: main
+    path: k8s
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: devsecops-staging
+  syncPolicy:
+    automated:
+      prune: true      # Supprime les ressources retirées de Git
+      selfHeal: true   # Corrige automatiquement si quelqu'un modifie le cluster à la main
+    syncOptions:
+      - CreateNamespace=true

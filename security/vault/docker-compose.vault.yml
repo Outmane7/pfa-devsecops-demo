@@ -1,0 +1,17 @@
+# HashiCorp Vault en mode DEV (uniquement pour apprentissage / démonstration locale)
+# NE JAMAIS utiliser le mode dev en production !
+# Lancer : docker compose -f security/vault/docker-compose.vault.yml up -d
+# Interface web : http://localhost:8200  (token demo : root-demo-token)
+
+services:
+  vault:
+    image: hashicorp/vault:1.18
+    container_name: devsecops-vault-demo
+    ports:
+      - "127.0.0.1:8200:8200"
+    environment:
+      VAULT_DEV_ROOT_TOKEN_ID: "root-demo-token"
+      VAULT_DEV_LISTEN_ADDRESS: "0.0.0.0:8200"
+    cap_add:
+      - IPC_LOCK
+    restart: unless-stopped

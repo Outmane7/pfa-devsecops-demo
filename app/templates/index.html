@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Demo DevSecOps - Liste de tâches</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 16px; color: #222; }
+    h1 { color: #1d4ed8; }
+    form { display: flex; gap: 8px; margin-bottom: 20px; }
+    input { flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+    button { padding: 8px 14px; background: #1d4ed8; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+    ul { list-style: none; padding: 0; }
+    li { padding: 8px 12px; border: 1px solid #e5e7eb; border-radius: 4px; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <h1>Liste de tâches (Démo DevSecOps)</h1>
+  <p>Application simple Flask + API + SQLite pour tester notre pipeline CI/CD sécurisé.</p>
+
+  <form id="task-form">
+    <input id="task-title" type="text" placeholder="Nouvelle tâche..." maxlength="120" required>
+    <button type="submit">Ajouter</button>
+  </form>
+
+  <ul id="task-list">
+    {% for task in tasks %}
+      <li>{{ task.title }}</li>
+    {% else %}
+      <li>Aucune tâche pour le moment.</li>
+    {% endfor %}
+  </ul>
+
+  <script>
+    document.getElementById("task-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("task-title");
+      const title = input.value.trim();
+      if (!title) return;
+      const res = await fetch("/api/tasks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title })
+      });
+      if (res.ok) {
+        location.reload();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# Exemple simple de configuration SOPS (chiffrement de secrets versionnés dans Git)
+# Remplacer la clé publique "age" ci-dessous par la tienne : age-keygen -o key.txt
+creation_rules:
+  - path_regex: security/secrets/.*\.enc\.yaml$
+    age: "age1remplacerparcetteclepubliquegenereeavecagekeygen"

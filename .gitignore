@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Base de données locale
+*.db
+instance/
+
+# Secrets / variables locales (ne jamais commiter !)
+.env
+*.pem
+*.key
+
+# Rapports temporaires de scan
+reports/
+*.sarif
+sbom.json
+
+# Éditeurs / OS
+.vscode/
+.DS_Store
+Thumbs.db

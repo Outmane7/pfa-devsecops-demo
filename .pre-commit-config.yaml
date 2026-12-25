@@ -1,0 +1,27 @@
+# Hooks exécutés automatiquement AVANT chaque "git commit"
+# Installation : pip install pre-commit && pre-commit install
+# Test manuel  : pre-commit run --all-files
+
+repos:
+  # Vérifications de base sur les fichiers
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-added-large-files
+      - id: detect-private-key
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+
+  # Détection de secrets avant qu'ils n'entrent dans l'historique Git
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.21.2
+    hooks:
+      - id: gitleaks
+
+  # Vérification rapide du style Python
+  - repo: https://github.com/pycqa/flake8
+    rev: 7.1.1
+    hooks:
+      - id: flake8
+        args: ["--max-line-length=100"]

@@ -1,0 +1,16 @@
+# Configuration simple de Gitleaks (détection de secrets)
+title = "Gitleaks Config - Projet PFA DevSecOps"
+
+# On reprend toutes les règles par défaut de Gitleaks
+[extend]
+useDefault = true
+
+# Exemples de faux positifs / dossiers à ignorer
+[allowlist]
+description = "Fichiers documentaires ou faux positifs connus"
+paths = [
+  '''docs/.*\.md$''',
+  '''\.gitleaks\.toml$''',
+]
+# Pour ignorer une valeur de test précise (faux positif), ajouter un regex ici :
+# regexes = ['''EXEMPLE_FAUX_POSITIF_12345''']

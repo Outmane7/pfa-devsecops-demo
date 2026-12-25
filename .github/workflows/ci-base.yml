@@ -1,0 +1,50 @@
+# Phase 1 : Pipeline CI de base (Lint + Tests unitaires + Build Docker)
+name: CI de base (Phase 1)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-test:
+    name: Lint (flake8) & Tests (pytest)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer les dépendances
+        run: |
+          pip install --no-cache-dir -r app/requirements.txt -r app/requirements-dev.txt
+
+      - name: Vérifier le style du code (flake8)
+        run: |
+          flake8 --max-line-length=100 app tests
+
+      - name: Lancer les tests unitaires (pytest)
+        run: |
+          pytest -v
+
+  docker-build:
+    name: Build de l'image Docker
+    runs-on: ubuntu-latest
+    needs: lint-and-test
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Construire l'image Docker
+        run: |
+          docker build -t devsecops-demo-app:latest .

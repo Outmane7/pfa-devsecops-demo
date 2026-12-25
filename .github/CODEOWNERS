@@ -1,0 +1,15 @@
+# CODEOWNERS : impose une revue obligatoire des responsables sur les fichiers sensibles
+# Remplacer @ton-compte par ton vrai identifiant GitHub (ou équipe).
+
+# Pipeline CI/CD et configuration GitHub
+/.github/                  @ton-compte
+/Dockerfile                @ton-compte
+/.pre-commit-config.yaml   @ton-compte
+/.gitleaks.toml            @ton-compte
+/.trivyignore              @ton-compte
+
+# Infrastructure, Kubernetes et politiques de sécurité
+/iac/                      @ton-compte
+/k8s/                      @ton-compte
+/policies/                 @ton-compte
+/security/                 @ton-compte

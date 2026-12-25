@@ -1,0 +1,26 @@
+# Politique Kyverno simple : refuse les conteneurs lancés en root
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-non-root-and-no-priv-escalation
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: check-non-root
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - devsecops-staging
+      validate:
+        message: "Les conteneurs doivent tourner en non-root et sans escalation de privileges."
+        pattern:
+          spec:
+            securityContext:
+              runAsNonRoot: true
+            containers:
+              - securityContext:
+                  allowPrivilegeEscalation: false
