@@ -13,7 +13,7 @@ pipeline {
 
         stage('Secrets & SAST') {
             steps {
-                sh 'pip install --no-cache-dir bandit==1.8.0'
+                sh 'pip install --no-cache-dir bandit==1.9.4'
                 sh 'bandit -r app -ll'
             }
         }

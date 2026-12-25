@@ -16,7 +16,7 @@ sast-bandit:
   stage: security
   image: python:3.12-slim
   script:
-    - pip install --no-cache-dir bandit==1.8.0
+    - pip install --no-cache-dir bandit==1.9.4
     - bandit -r app -ll
 
 secrets-gitleaks:

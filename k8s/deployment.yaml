@@ -30,7 +30,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: web
-          image: ghcr.io/ton-compte/devsecops-demo-app:1.0.0
+          image: ghcr.io/outmane7/devsecops-demo-app:1.0.0
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false

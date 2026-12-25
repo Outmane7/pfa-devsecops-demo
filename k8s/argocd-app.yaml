@@ -8,8 +8,7 @@ metadata:
 spec:
   project: default
   source:
-    # À remplacer par l'URL réelle de ton dépôt GitHub / GitLab
-    repoURL: https://github.com/ton-compte/pfa-devsecops-demo.git
+    repoURL: https://github.com/Outmane7/pfa-devsecops-demo.git
     targetRevision: main
     path: k8s
   destination:
