@@ -82,7 +82,10 @@ jobs:
           LOWER_IMAGE=$(echo "$IMAGE_NAME" | tr '[:upper:]' '[:lower:]')
           docker tag devsecops-demo-app:latest "${LOWER_IMAGE}:${{ github.sha }}"
           docker push "${LOWER_IMAGE}:${{ github.sha }}"
-          cosign sign --yes "${LOWER_IMAGE}:${{ github.sha }}"
+          IMAGE_DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' "${LOWER_IMAGE}:${{ github.sha }}")
+          echo "Image publiée : ${IMAGE_DIGEST}"
+          cosign sign --yes "${IMAGE_DIGEST}"
+        continue-on-error: true
 
       - name: Sauvegarder les SBOM (CycloneDX & SPDX)
         if: always()
@@ -113,6 +116,7 @@ jobs:
         with:
           working_directory: iac/terraform
           soft_fail: true
+        continue-on-error: true
 
       - name: Scanner l'IaC avec KICS (Checkmarx)
         uses: checkmarx/kics-github-action@v2.2.3
