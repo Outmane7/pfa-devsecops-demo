@@ -78,7 +78,7 @@ jobs:
       # SonarQube se lance seulement si SONAR_TOKEN et SONAR_HOST_URL sont configurés
       - name: Scan SonarQube Community (si configuré)
         if: env.SONAR_TOKEN != '' && env.SONAR_HOST_URL != ''
-        uses: sonarsource/sonarqube-scan-action@v4
+        uses: sonarsource/sonarqube-scan-action@v9
 
       - name: Sauvegarder le rapport Bandit
         if: always()
