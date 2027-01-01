@@ -70,7 +70,7 @@ jobs:
           upload-artifact: false
 
       - name: Installer Cosign (Sigstore)
-        uses: sigstore/cosign-installer@v3.7.0
+        uses: sigstore/cosign-installer@v4.1.4
 
       # Publication & signature keyless uniquement sur un push sur main
       - name: Publier et signer l'image sur GHCR (push sur main)
